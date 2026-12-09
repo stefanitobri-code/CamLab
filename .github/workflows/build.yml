@@ -1,17 +1,16 @@
 
-
 name: Construir APK CamLab
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'CamLab_Android_projeto*.zip'
+      - '**.zip'
       - '.github/workflows/build.yml'
 
 jobs:
   build:
-    runs-on: run: unzip -q CamLab_Android_projeto-3.zip -d .
+    runs-on: ubuntu-latest
 
     steps:
       - name: Baixar projeto
@@ -25,11 +24,15 @@ jobs:
 
       - name: Preparar Android
         uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
 
-      - name: Extrair projeto
-        run: unzip -q CamLab_Android_projeto*.zip -d .
+      - name: Localizar e extrair projeto
+        run: |
+          ZIP=$(find . -maxdepth 1 -name 'CamLab_Android_projeto*.zip' | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "Arquivo ZIP do projeto não encontrado"
+            exit 1
+          fi
+          unzip -q "$ZIP" -d .
 
       - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
